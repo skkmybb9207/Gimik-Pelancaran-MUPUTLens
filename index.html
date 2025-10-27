@@ -9,7 +9,6 @@
       --bg:#04060b; --card:#071329; --neon-cyan:#22fff7; --neon-pink:#ff4db8; --neon-green:#39ff7a; --neon-red:#ff6b6b; --muted:#9fb6c5;
     }
     *{box-sizing:border-box}
-    /* DIUBAHSUAI: Latar belakang gradien baru */
     body{margin:0;background:radial-gradient(ellipse at bottom, #1c2833, #0c0f1e), radial-gradient(ellipse at top left, #4a4216, transparent), radial-gradient(ellipse at top right, #3e194f, transparent);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;color:#e6f7ff}
     
     main{max-width:1100px;margin:28px auto;padding:20px}
@@ -48,13 +47,12 @@
   </style>
 </head>
 <body>
-    <!-- TIADA PERUBAHAN PADA KANDUNGAN HTML DAN JAVASCRIPT -->
-    <!-- ... (semua kod lain sama seperti sebelum ini) ... -->
     <main>
     <div id="front" class="front-screen">
       <div class="front-left">
-        <h1>Bakul Nilai — MUPUTLens (Neon)</h1>
-        <p class="muted">Selamat Datang ke Pelancaran MUPUTLens: Jendela Transformasi Digital SKKM</p>
+        <!-- DIUBAHSUAI: Tajuk di skrin utama telah dibetulkan -->
+        <h1>Permainan Pelancaran MUPUTLens</h1>
+        <p class="muted">Selamat Datang ke Jendela Transformasi Digital SKKM</p>
         <p style="margin-top:10px;">Permainan mini ini mengajar nilai disiplin. Tekan <strong>Mula</strong> untuk main.</p>
         <div style="margin-top:12px">
           <button id="btn-instructions" class="ghost">Arahan</button>
@@ -121,7 +119,7 @@
     const bgMusic = document.getElementById('background-music');
     const AudioCtx = window.AudioContext || window.webkitAudioContext; const ctx = AudioCtx ? new AudioCtx() : null;
     function playSound(type) { if (!ctx || ctx.state === 'suspended') return; const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); if (type === 'ding') { o.type = 'sine'; o.frequency.setValueAtTime(880, ctx.currentTime); g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } else { o.type = 'square'; o.frequency.setValueAtTime(160, ctx.currentTime); g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } o.start(); o.stop(ctx.currentTime + 0.4); }
-    function createIcon(it) { const el = document.createElement('div'); el.className = 'icon-chip'; el.draggable = true; el.dataset.id = it.id; el.dataset.kind = it.kind; const art = document.createElement('div'); art.className = 'icon-emoji'; art.textContent = it.emoji; el.appendChild(art); const lbl = document.createElement('div'); lbl.className = 'icon-label'; lbl.textContent = it.label; el.appendChild(lbl); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', it.id); setTimeout(() => el.classList.add('dragging'), 10); if (ctx && ctx.state === 'suspended') ctx.resume(); }); el.addEventListener('dragend', () => el.classList.remove('dragging')); return el; }
+    function createIcon(it) { const el = document.createElement('div'); el.className = 'icon-chip'; el.draggable = true; el.dataset.id = it.id; el.dataset.kind = it.kind; const art = document.createElement('div'); art.className = 'icon-emoji'; art.textContent = it.emoji; el.appendChild(art); const lbl = document.createElement('div'); lbl.className = 'icon-label'; lbl.textContent = it.label; el.appendChild(lbl); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', it.id); setTimeout(() => el.classList.add('dragging'), 10); }); el.addEventListener('dragend', () => el.classList.remove('dragging')); return el; }
     function populate() { bank.innerHTML = ''; goodContents.innerHTML = ''; badContents.innerHTML = ''; [...ITEMS].sort(() => Math.random() - 0.5).forEach(it => bank.appendChild(createIcon(it))); updateScore(); }
     function updateScore() { scoreEl.textContent = bank.children.length; }
     [tongueGood, tongueBad].forEach(t => { t.addEventListener('dragover', e => e.preventDefault()); t.addEventListener('drop', e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); const itemData = ITEMS.find(item => item.id === id); const sel = document.querySelector(`[data-id="${id}"]`); if (!sel || !itemData) return; if (t.dataset.kind === itemData.kind) { const clone = sel.cloneNode(true); clone.style.width = '72px'; clone.style.height = '72px'; clone.draggable = false; clone.classList.remove('dragging'); clone.style.cursor = 'default'; clone.style.animation = 'none'; t.querySelector('.contents').appendChild(clone); sel.remove(); playSound('ding'); } else { playSound('buzz'); t.animate([{transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 320}); } updateScore(); if (bank.children.length === 0) onWin(); }); });
@@ -129,7 +127,26 @@
     replay.addEventListener('click', () => { overlay.style.display = 'none'; overlay.classList.remove('visible'); overlay.setAttribute('aria-hidden', 'true'); game.style.display = 'none'; front.style.display = 'flex'; applauseSound.pause(); applauseSound.currentTime = 0; bgMusic.pause(); bgMusic.currentTime = 0; populate(); });
     btnInstr.addEventListener('click', () => { modal.style.display = 'flex'; modal.setAttribute('aria-hidden', 'false'); });
     closeModal.addEventListener('click', () => { modal.style.display = 'none'; modal.setAttribute('aria-hidden', 'true'); });
-    btnStart.addEventListener('click', () => { front.style.display = 'none'; game.style.display = 'block'; populate(); bgMusic.volume = 0.3; bgMusic.play(); });
+    
+    // DIUBAHSUAI: Kod untuk memainkan muzik latar ditambah baik
+    btnStart.addEventListener('click', () => {
+      front.style.display = 'none'; 
+      game.style.display = 'block'; 
+      populate();
+      
+      // Mengaktifkan semua audio selepas klik pertama
+      if (ctx && ctx.state === 'suspended') {
+        ctx.resume();
+      }
+      
+      try {
+        bgMusic.volume = 0.3;
+        bgMusic.play();
+      } catch(e) {
+        console.error("Tidak dapat memainkan muzik latar:", e);
+      }
+    });
+    
     scoreEl.textContent = ITEMS.length;
   </script>
 </body>
