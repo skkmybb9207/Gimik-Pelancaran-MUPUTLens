@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ms">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bakul Nilai — MUPUTLens</title>
+  <style>
+    :root{
+      --bg:#04060b; --card:#071329; --neon-cyan:#22fff7; --neon-pink:#ff4db8; --neon-green:#39ff7a; --neon-red:#ff6b6b; --muted:#9fb6c5;
+    }
+    *{box-sizing:border-box}
+    /* DIUBAHSUAI: Latar belakang gradien baru */
+    body{margin:0;background:radial-gradient(ellipse at bottom, #1c2833, #0c0f1e), radial-gradient(ellipse at top left, #4a4216, transparent), radial-gradient(ellipse at top right, #3e194f, transparent);font-family:Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,'Helvetica Neue',Arial;color:#e6f7ff}
+    
+    main{max-width:1100px;margin:28px auto;padding:20px}
+    h1, h2{margin:0 0 6px 0;font-weight:700}
+    p{margin:0;color:var(--muted)}
+    .front-screen{display:flex;align-items:center;justify-content:space-between;gap:18px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));padding:18px;border-radius:12px}
+    .front-left{max-width:68%}
+    .front-right{width:220px;text-align:center}
+    .btn{display:inline-block;padding:10px 16px;border-radius:10px;background:linear-gradient(90deg,var(--neon-cyan),var(--neon-pink));color:#021018;border:none;cursor:pointer;margin-top:14px;font-weight:700; transition: transform 0.2s ease;}
+    .btn:hover{transform: scale(1.05);}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:8px;color:var(--muted);cursor:pointer}
+    #icon-bank{display:flex;flex-wrap:wrap;gap:14px;margin-top:18px; min-height: 120px;}
+    .icon-chip{width:100px;height:100px;border-radius:999px;background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));display:flex;align-items:center;justify-content:center;flex-direction:column;box-shadow:0 6px 24px rgba(0,0,0,0.6);cursor:grab;border:2px solid rgba(34,255,247,0.06);user-select:none;position:relative}
+    .icon-chip.dragging{opacity:0.88;transform:scale(1.06)}
+    @keyframes icon-shimmer { 0%, 100% { box-shadow: 0 6px 24px rgba(0,0,0,0.6), 0 0 10px rgba(34,255,247,0.1); border-color: rgba(34,255,247,0.06); } 50% { box-shadow: 0 6px 30px rgba(0,0,0,0.7), 0 0 20px rgba(34,255,247,0.3); border-color: rgba(34,255,247,0.5); } }
+    #icon-bank .icon-chip { animation: icon-shimmer 2.5s ease-in-out infinite; }
+    #icon-bank .icon-chip:hover { animation-play-state: paused; }
+    .icon-emoji{width:56px;height:56px;border-radius:999px;display:flex;align-items:center;justify-content:center;font-size:32px;background:linear-gradient(90deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));box-shadow:0 6px 18px rgba(0,0,0,0.6);}
+    .icon-label{font-size:12px;margin-top:8px;color:var(--muted);text-align:center; max-width: 90px;}
+    .tong-row{display:flex;gap:24px;align-items:flex-start;margin-top:28px}
+    .tong{flex:1;min-height:240px;border-radius:14px;padding:18px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.02));display:flex;flex-direction:column;align-items:center;justify-content:flex-start;border:1px solid rgba(255,255,255,0.03);position:relative}
+    @keyframes glow { 0%, 100% { box-shadow: 0 0 28px rgba(var(--glow-color), 0.06), inset 0 0 40px rgba(var(--glow-color), 0.02); } 50% { box-shadow: 0 0 40px rgba(var(--glow-color), 0.12), inset 0 0 50px rgba(var(--glow-color), 0.05); } }
+    .tong.good{--glow-color: 57,255,122; border-color:rgba(57,255,122,0.16); animation: glow 4s ease-in-out infinite;}
+    .tong.bad{--glow-color: 255,107,107; border-color:rgba(255,107,107,0.16); animation: glow 4s ease-in-out infinite;}
+    .tong h3{margin:6px 0;color:var(--muted);text-shadow:0 3px 24px rgba(0,0,0,0.6); display: flex; align-items: center; gap: 8px;}
+    .contents{margin-top:12px;width:100%;min-height:100px;display:flex;flex-wrap:wrap;gap:10px;justify-content:center; align-content: flex-start;}
+    .neon-label{padding:6px 12px;border-radius:999px;font-weight:700;color:var(--bg);background:linear-gradient(90deg,var(--neon-cyan),var(--neon-pink));box-shadow:0 6px 28px rgba(34,255,247,0.12),0 0 18px rgba(255,77,184,0.06)}
+    .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:linear-gradient(180deg, rgba(2,6,23,0.85), rgba(2,6,23,0.95));z-index:9999; overflow: hidden;}
+    .overlay::before { content: ''; position: absolute; top: 50%; left: 50%; width: 200%; height: 200%; background: radial-gradient(circle, rgba(34,255,247,0.1) 0%, rgba(34,255,247,0) 60%); transform: translate(-50%, -50%); animation: fog-spin 20s linear infinite; opacity: 0; transition: opacity 1.5s ease-in-out; }
+    .overlay.visible::before { opacity: 1; }
+    @keyframes fog-spin { from { transform: translate(-50%,-50%) rotate(0deg); } to { transform: translate(-50%,-50%) rotate(360deg); } }
+    .card{background:linear-gradient(180deg,#071428,#02101a);color:#fff;padding:28px;border-radius:14px;text-align:center;max-width:760px;border:1px solid rgba(255,255,255,0.03); position: relative; z-index: 1;}
+    .card img{max-width:100%;height:auto;border-radius:8px;margin-top:12px;box-shadow:0 18px 40px rgba(34,255,247,0.06)}
+    .muted{color:var(--muted)}
+    @media(max-width:900px){.front-left{max-width:100%;text-align:center}.front-screen{flex-direction:column-reverse}#icon-bank{justify-content:center}.tong-row{flex-direction:column}}
+  </style>
+</head>
+<body>
+    <!-- TIADA PERUBAHAN PADA KANDUNGAN HTML DAN JAVASCRIPT -->
+    <!-- ... (semua kod lain sama seperti sebelum ini) ... -->
+    <main>
+    <div id="front" class="front-screen">
+      <div class="front-left">
+        <h1>Bakul Nilai — MUPUTLens (Neon)</h1>
+        <p class="muted">Selamat Datang ke Pelancaran MUPUTLens: Jendela Transformasi Digital SKKM</p>
+        <p style="margin-top:10px;">Permainan mini ini mengajar nilai disiplin. Tekan <strong>Mula</strong> untuk main.</p>
+        <div style="margin-top:12px">
+          <button id="btn-instructions" class="ghost">Arahan</button>
+          <button id="btn-start" class="btn">Mula</button>
+        </div>
+      </div>
+      <div class="front-right">
+        <img src="https://i.postimg.cc/bJH8gC9z/LOGO-SKKM-2023-LATEST.png" alt="Logo SKKM" style="width:140px;height:auto;border-radius:8px;box-shadow:0 10px 30px rgba(0,0,0,0.6);"/>
+        <div class="muted" style="font-size:13px;margin-top:8px">Item Tersedia: <span id="score">0</span></div>
+      </div>
+    </div>
+
+    <section id="game" style="display:none">
+      <h2 style="text-align:center; color: var(--neon-cyan); text-shadow: 0 0 12px var(--neon-cyan); font-size: 36px; margin-bottom: 0;">Bakul Nilai</h2>
+      <p class="muted" style="text-align:center; margin-top:0; margin-bottom: 14px;">Seret ikon ke bakul nilai yang betul. Selesaikan semua untuk melihat gimik pelancaran.</p>
+      <section id="icon-bank" aria-label="Bank Ikon"></section>
+      <section class="tong-row">
+        <div id="tong-good" class="tong good" data-kind="good">
+          <div class="neon-label">Bakul Nilai Positif</div>
+          <h3 class="muted"><span>✔️</span>Masukkan sikap positif</h3>
+          <div class="contents" id="good-contents"></div>
+        </div>
+        <div id="tong-bad" class="tong bad" data-kind="bad">
+          <div class="neon-label" style="background:linear-gradient(90deg,var(--neon-red),var(--neon-pink));">Bakul Nilai Negatif</div>
+          <h3 class="muted"><span>❌</span>Buang sikap negatif</h3>
+          <div class="contents" id="bad-contents"></div>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <div id="overlay" class="overlay" role="dialog" aria-hidden="true">
+    <div class="card">
+      <h2 style="color:var(--neon-cyan);margin:0">Selamat Datang ke Pelancaran</h2>
+      <h1 style="color:var(--neon-pink);margin:8px 0">MUPUTLens</h1>
+      <p class="muted">Jendela Transformasi Digital SKKM</p>
+      <img src="https://i.postimg.cc/25QM4p2V/Muput-Lens.png" alt="Gimik Pelancaran MUPUTLens" />
+      <div><button id="replay" class="btn">Main Semula</button></div>
+    </div>
+  </div>
+
+  <div id="modal" class="overlay" style="display:none;align-items:flex-start;padding-top:80px;">
+    <div class="card" style="max-width:680px;">
+      <h2>Arahan Permainan</h2>
+      <ol style="text-align:left;color:var(--muted);line-height:1.6">
+        <li>Klik "Mula" untuk memulakan permainan. Muzik akan dimainkan.</li>
+        <li>Seret ikon yang berkelip dari bank di atas ke bakul yang sesuai.</li>
+        <li>Jika betul, ikon akan kekal di dalam bakul. Jika salah, ia akan bergegar.</li>
+        <li>Lengkapkan semua ikon untuk melihat gimik pelancaran dengan tepukan gemuruh.</li>
+      </ol>
+      <div style="text-align:right;margin-top:8px"><button id="close-modal" class="btn">Faham</button></div>
+    </div>
+  </div>
+
+  <audio id="background-music" src="https://cdn.pixabay.com/audio/2022/08/23/audio_82173503a4.mp3" loop preload="auto"></audio>
+  <audio id="applause-sound" src="https://cdn.pixabay.com/audio/2022/11/17/audio_82b3c38044.mp3" preload="auto"></audio>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  
+  <script>
+    const ITEMS = [ {id:'ponteng', label:'Ponteng', kind:'bad', emoji:'🏃‍♂️💨'}, {id:'buli', label:'Buli', kind:'bad', emoji:'😠👊'}, {id:'merokok', label:'Merokok', kind:'bad', emoji:'🚬🚫'}, {id:'bergaduh', label:'Bergaduh', kind:'bad', emoji:'🥊💥'}, {id:'datangawal', label:'Datang Awal', kind:'good', emoji:'⏰✅'}, {id:'hormatguru', label:'Hormati Guru', kind:'good', emoji:'👩‍🏫🙏'}, {id:'rajin', label:'Rajin', kind:'good', emoji:'💪💯'}, {id:'bertanggungjawab', label:'Bertanggungjawab', kind:'good', emoji:'⭐👍'}, {id:'takbuatkerja', label:'Tidak Buat Kerja Sekolah', kind:'bad', emoji:'📚❌'}, {id:'merosak', label:'Merosakkan Harta Sekolah', kind:'bad', emoji:'🏫💥'}, {id:'keraaptandas', label:'Kerap ke Tandas', kind:'bad', emoji:'🚻🤔'}, {id:'mencuri', label:'Mencuri', kind:'bad', emoji:'🤫훔'}, {id:'jujur', label:'Jujur', kind:'good', emoji:'🤝✨'}, {id:'menolong', label:'Menolong', kind:'good', emoji:'🫶💖'}, {id:'berpakaiankemas', label:'Berpakaian Kemas', kind:'good', emoji:'👔👌'}, {id:'jagakebersihan', label:'Menjaga Kebersihan', kind:'good', emoji:'🧹🚮'} ];
+    const bank = document.getElementById('icon-bank'); const goodContents = document.getElementById('good-contents'); const badContents = document.getElementById('bad-contents'); const tongueGood = document.getElementById('tong-good'); const tongueBad = document.getElementById('tong-bad'); const overlay = document.getElementById('overlay'); const replay = document.getElementById('replay'); const front = document.getElementById('front'); const game = document.getElementById('game'); const btnStart = document.getElementById('btn-start'); const btnInstr = document.getElementById('btn-instructions'); const modal = document.getElementById('modal'); const closeModal = document.getElementById('close-modal'); const scoreEl = document.getElementById('score');
+    const applauseSound = document.getElementById('applause-sound');
+    const bgMusic = document.getElementById('background-music');
+    const AudioCtx = window.AudioContext || window.webkitAudioContext; const ctx = AudioCtx ? new AudioCtx() : null;
+    function playSound(type) { if (!ctx || ctx.state === 'suspended') return; const o = ctx.createOscillator(); const g = ctx.createGain(); o.connect(g); g.connect(ctx.destination); if (type === 'ding') { o.type = 'sine'; o.frequency.setValueAtTime(880, ctx.currentTime); g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.08, ctx.currentTime + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } else { o.type = 'square'; o.frequency.setValueAtTime(160, ctx.currentTime); g.gain.setValueAtTime(0.001, ctx.currentTime); g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.01); g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.4); } o.start(); o.stop(ctx.currentTime + 0.4); }
+    function createIcon(it) { const el = document.createElement('div'); el.className = 'icon-chip'; el.draggable = true; el.dataset.id = it.id; el.dataset.kind = it.kind; const art = document.createElement('div'); art.className = 'icon-emoji'; art.textContent = it.emoji; el.appendChild(art); const lbl = document.createElement('div'); lbl.className = 'icon-label'; lbl.textContent = it.label; el.appendChild(lbl); el.addEventListener('dragstart', e => { e.dataTransfer.setData('text/plain', it.id); setTimeout(() => el.classList.add('dragging'), 10); if (ctx && ctx.state === 'suspended') ctx.resume(); }); el.addEventListener('dragend', () => el.classList.remove('dragging')); return el; }
+    function populate() { bank.innerHTML = ''; goodContents.innerHTML = ''; badContents.innerHTML = ''; [...ITEMS].sort(() => Math.random() - 0.5).forEach(it => bank.appendChild(createIcon(it))); updateScore(); }
+    function updateScore() { scoreEl.textContent = bank.children.length; }
+    [tongueGood, tongueBad].forEach(t => { t.addEventListener('dragover', e => e.preventDefault()); t.addEventListener('drop', e => { e.preventDefault(); const id = e.dataTransfer.getData('text/plain'); const itemData = ITEMS.find(item => item.id === id); const sel = document.querySelector(`[data-id="${id}"]`); if (!sel || !itemData) return; if (t.dataset.kind === itemData.kind) { const clone = sel.cloneNode(true); clone.style.width = '72px'; clone.style.height = '72px'; clone.draggable = false; clone.classList.remove('dragging'); clone.style.cursor = 'default'; clone.style.animation = 'none'; t.querySelector('.contents').appendChild(clone); sel.remove(); playSound('ding'); } else { playSound('buzz'); t.animate([{transform: 'translateX(-8px)'}, {transform: 'translateX(8px)'}, {transform: 'translateX(0)'}], {duration: 320}); } updateScore(); if (bank.children.length === 0) onWin(); }); });
+    function onWin() { bgMusic.volume = 0.1; applauseSound.play(); confetti({particleCount: 260, spread: 160, colors: ['#22fff7', '#ff4db8', '#39ff7a'], origin: {y: 0.35}}); if ('speechSynthesis' in window) { const u = new SpeechSynthesisUtterance('Tahniah, anda berjaya!'); u.lang = 'ms-MY'; u.rate = 0.95; window.speechSynthesis.cancel(); window.speechSynthesis.speak(u); } setTimeout(() => { overlay.style.display = 'flex'; overlay.classList.add('visible'); overlay.setAttribute('aria-hidden', 'false'); }, 500); }
+    replay.addEventListener('click', () => { overlay.style.display = 'none'; overlay.classList.remove('visible'); overlay.setAttribute('aria-hidden', 'true'); game.style.display = 'none'; front.style.display = 'flex'; applauseSound.pause(); applauseSound.currentTime = 0; bgMusic.pause(); bgMusic.currentTime = 0; populate(); });
+    btnInstr.addEventListener('click', () => { modal.style.display = 'flex'; modal.setAttribute('aria-hidden', 'false'); });
+    closeModal.addEventListener('click', () => { modal.style.display = 'none'; modal.setAttribute('aria-hidden', 'true'); });
+    btnStart.addEventListener('click', () => { front.style.display = 'none'; game.style.display = 'block'; populate(); bgMusic.volume = 0.3; bgMusic.play(); });
+    scoreEl.textContent = ITEMS.length;
+  </script>
+</body>
+</html>
